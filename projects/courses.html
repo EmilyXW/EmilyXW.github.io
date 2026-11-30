@@ -32,7 +32,7 @@
 
 	<h1 class="rounded blue">Courses</h1>
 
-	
+
 	<h2>Computer Architecture (ECE4750)</h2>
 	<div class="roundedright yellow">
 		<p>The below course description is from the official ECE4750
@@ -62,7 +62,7 @@
 
 
 
-	
+
 	<h2>Digital Systems Design Using Microcontrollers (ECE 4760)</h2>
 	<div class="roundedleft blue">
 		<p>
@@ -84,16 +84,80 @@
 			control theory, computer graphics, robotics/mechatronics, and more in real, physical projects.
 		</p>
 	</div>
+	<div class="roundedleft blue">
 
-<div class="roundedright yellow">
-		<h3>This website is actively under construction. Thank you for your patience!</h3>
+		<h3>High-Level Description</h3>
 		<p>
-			
+			The first lab in Microcontrollers was a birdsong synthesizer. I worked with Cathy and Joy on this project, which
+			was built on top of demo code by Professor Hunter Adams. The birdsong synth uses a microcontroller to
+			generate different frequencies which mimic birdsong. We are able to achieve different notes, i.e.
+			frequencies, by sliding a slider. Our synth also included a keypad, through which we could store songs to replay.
+		</p>
+		<h3>More technical description</h3>
+		<p>
+			The Birdsong Synthesizer lab utilized components of a slide potentiometer and keypad
+			to generate and store birdsongs. The analog input from the slide potentiometer was converted
+			to digital signals on the RP2350, processed, and sent out to an audio jack (and then of course speakers) through a DAC. 
+			A direct digital synthesis (DDS) algorithm was used to generate the output signal. 
+			DDS works by sampling a rotating phasor, as the height of the phasor traces out a sine wave
+			over time; the frequency of the sine wave, and thus of our output, changes depending on how fast the phasor 
+			rotates in the circle. To control this, we have a timer interrupt that
+			increments a phase accumulator variable each time we sample. The larger this increment amount is,
+			the faster the phasor spins and the higher the frequency. The key that makes this work is that the overflow of the 
+			accumulator variable (an unsigned int, so max of 2^32) aligns with one trip around the circle = one period. 
+			Since determining our sine value and frequency is also done in the interrupt, another consideration was that they couldn't be
+			too computationally heavy. A lookup table solves this problem, with the phase used to index into it. We of course didn't need 
+			the precision of the whole accumulator variable value, and just using the 8 MSBs gave a level of precision that worked 
+			for our purposes and wasn't a very large table taking up memory.
+		</p>
+		<p>
+			Finally, to implement our keyboard, the main consideration was debouncing, as the keyboard has real mechanical buttons which would 
+			register multiple presses even if only pressed once. A FSM addressed this by double-shecking if the button was presses or was not pressed.
+			Within each FSM state we could then check which button exactly was pressed, which determined, for example, if the system was
+			to enter recording or playback mode.
+		</p>
+		<p>
+			We did a lot of debugging during this lab.
+		</p>
+		<p>
+			Debugging is both my favorite and least favorite part of every lab. If something is really challenging to
+			debug, it forces me to really analyze my logic and understand it, considering what may go on at a deeper
+			level than just the logic I see in front of me. For example, one error we faced was our synth entering
+			record mode but never playing anything back. That it entered record mode told us that it had correctly
+			registered the button press, which then brought up the question of whether it was storing in the correct
+			array and updating. Just by looking at our code, this seemed to have no issue: we stored to the array of the
+			key, incremented our index properly, reset it to zero when done recording, etc. However, I remembered from
+			my embedded class a lesson on how compilers optimize: if they see you're constantly checking a variable in,
+			for example, a while loop, they'll often optimize by storing the value of that variable in a register so
+			they don't have to waste time fetching it from memory every time. However, this poses an issue when a
+			variable is updated in another task or thread. Such was our case. We have a thread for identifying key
+			presses and incrementing when a number key is pressed, while in another thread we have our code for
+			traversing a frequency array for playback. Thus, we needed to make our variable volatile, so that the compiler
+			would get its actual value each time instead of optimizing.
+		</p>
+		<p>
+			One key feature in this lab which illustrates what makes working in the intersection of hardware and
+			software so cool is that we need an FSM to handle button presses. With pure code, it would seem that you
+			just look for a binary and then go from there: if button_pressed ... else... . But, since our keypad is
+			actual physical hardware with mechanical parts, we need to consider that the real world isn't as perfect as
+			a computer simulation! The keyboard works as a matrix of buttons, and buttons work by shorting together two
+			wires when pressed. When a keyboard button is pressed, the physical metal inside will not hit together and
+			stay; instead, there will be bouncing, and thus multiple reads of the button being pressed or not pressed.
+			The way we handle this is, as previously mentioned, simply double-checking: if we read the first time the button 3 seems to have been
+			pressed, check again that a button is still being pressed and that that button is still button 3. Same thing
+			with letting go of a button.
+		</p>
+	</div>
+
+	<div class="roundedright yellow">
+		<h3>This website is actively under construction (more course projects to add... and probably some photos!) Thank you for your patience!</h3>
+		<p>
+
 		</p>
 	</div>
 
 
-		<p class="transparentspace"></p>
+	<p class="transparentspace"></p>
 	</div>
 	<p class="transparentspace"></p>
 
